@@ -1,95 +1,86 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#15251c"><title>LIFE OF BORNEO | Tanah Grogot Realistic City v0.3</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LIFE OF BORNEO — Tanah Grogot 3D Ultra</title>
+<meta name="theme-color" content="#162b22">
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bc9df;color:#fff;font-family:Arial,sans-serif;touch-action:none}canvas{display:block}
-#ui{position:fixed;inset:0;pointer-events:none}.glass{background:linear-gradient(135deg,#12271ee8,#0c1715c9);border:1px solid #ffffff2b;border-radius:14px;backdrop-filter:blur(10px);box-shadow:0 8px 24px #0003}
-#brand{position:absolute;top:16px;left:16px;padding:12px 15px;font-weight:900;letter-spacing:2px;font-size:18px}#brand small{display:block;font-size:10px;color:#a6d9b5;letter-spacing:1px;margin-top:5px}
-#mission{position:absolute;top:83px;left:16px;padding:12px 15px;max-width:280px;font-size:12px;line-height:1.5}#mission b{color:#a8f0ad}
-#money{position:absolute;right:16px;top:16px;padding:12px 15px;color:#a8f0ad;font-weight:900}
-#stats{position:absolute;right:16px;top:65px;padding:10px 12px;text-align:right;font-size:10px;line-height:1.6}
-#joy{position:absolute;left:25px;bottom:26px;width:130px;height:130px;border-radius:50%;border:2px solid #ffffff55;background:#ffffff18;pointer-events:auto}
-#knob{position:absolute;left:38px;top:38px;width:50px;height:50px;border-radius:50%;background:#d9f5df99;border:1px solid #ffffff88}
-.action{position:absolute;right:24px;bottom:40px;width:82px;height:82px;border-radius:50%;pointer-events:auto;background:#a4e5b52b;border:2px solid #ffffff66;color:white;font-weight:900;font-size:11px}
-#hint{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffffbb;white-space:nowrap}
-#loading{position:fixed;inset:0;z-index:10;background:#10251c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;font-weight:900;letter-spacing:2px}
-#loading small{font-weight:400;letter-spacing:0;color:#b2d8bd;font-size:12px;line-height:1.6;max-width:420px}
-#rotateTip{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);padding:10px 14px;font-size:11px;display:none}
-@media(max-width:600px){#brand{font-size:15px}#mission{max-width:220px;font-size:11px}#hint{display:none}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8fc4e0;font-family:Arial,sans-serif;touch-action:none}canvas{display:block}
+.ui{position:fixed;inset:0;pointer-events:none;color:#fff}.panel{background:linear-gradient(135deg,#10251ee8,#0d1915c9);border:1px solid #ffffff30;border-radius:15px;backdrop-filter:blur(12px);box-shadow:0 8px 28px #0003}
+#logo{position:absolute;left:16px;top:16px;padding:13px 16px;font-weight:900;letter-spacing:2px;font-size:18px}#logo small{display:block;font-size:10px;color:#a7dfb6;letter-spacing:1px;margin-top:5px}
+#mission{position:absolute;left:16px;top:88px;padding:13px 15px;max-width:270px;font-size:12px;line-height:1.55}#mission b{color:#a9f2b5}
+#money{position:absolute;right:16px;top:16px;padding:13px 16px;font-weight:900;color:#a9f2b5}
+#status{position:absolute;right:16px;top:67px;padding:11px 13px;text-align:right;font-size:10px;line-height:1.6}
+#joy{position:absolute;left:22px;bottom:25px;width:132px;height:132px;border-radius:50%;border:2px solid #ffffff55;background:#ffffff18;pointer-events:auto}
+#knob{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:#d9f5df99;border:1px solid #ffffff88}
+#act{position:absolute;right:23px;bottom:37px;width:88px;height:88px;border-radius:50%;pointer-events:auto;background:#a4e5b52b;border:2px solid #ffffff66;color:white;font-weight:900;font-size:11px}
+#hint{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffffbb;white-space:nowrap}
+#load{position:fixed;inset:0;z-index:9;background:#10251c;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:white;font-weight:900;letter-spacing:2px;text-align:center;padding:24px}
+#load small{font-weight:400;letter-spacing:0;color:#b5d9bf;font-size:12px;line-height:1.6}
+#quality{position:absolute;right:16px;bottom:16px;pointer-events:auto;border:1px solid #ffffff55;background:#10251cb8;color:#d6f3dc;padding:9px 12px;border-radius:10px;font-size:10px}
+@media(max-width:600px){#logo{font-size:15px}#mission{max-width:220px;font-size:11px}#hint{display:none}}
 </style></head>
 <body>
-<div id="loading">LIFE OF BORNEO — TANAH GROGOT<small id="loadtext">Membangun lingkungan 3D dan mengambil data jalan OpenStreetMap…<br>Mohon tunggu sebentar.</small></div>
-<div id="ui">
-<div id="brand" class="glass">LIFE OF BORNEO<small>OPEN WORLD • TANAH GROGOT, PASER</small></div>
-<div id="mission" class="glass">MISI PERTAMA<br><b>Jelajahi kota Tanah Grogot.</b><br>Berjalan, berlari, atau naik motor.</div>
-<div id="money" class="glass">💰 Rp 500.000</div>
-<div id="stats" class="glass">MAP: TANAH GROGOT<br>DATA JALAN: OSM<br>MODE: BERJALAN</div>
+<div id="load">LIFE OF BORNEO • 3D ULTRA<small>Membangun kota, jalan, pepohonan, pencahayaan dan karakter…<br>Versi ini tidak memerlukan server Overpass untuk mulai bermain.</small></div>
+<div class="ui">
+<div id="logo" class="panel">LIFE OF BORNEO<small>OPEN WORLD • TANAH GROGOT, PASER</small></div>
+<div id="mission" class="panel">MISI PERTAMA<br><b>Jelajahi kota Tanah Grogot.</b><br>Prototype kota 3D dengan lingkungan prosedural.</div>
+<div id="money" class="panel">💰 Rp 500.000</div>
+<div id="status" class="panel">MAP: TANAH GROGOT<br>MODE: EXPLORATION<br>QUALITY: ULTRA</div>
 <div id="joy"><div id="knob"></div></div>
-<button class="action" id="action">NAIK MOTOR</button>
+<button id="act">NAIK MOTOR</button>
+<button id="quality">GRAFIS: 4K / ULTRA</button>
 <div id="hint">WASD / ARROW • SHIFT LARI • DRAG LAYAR PUTAR KAMERA • JOYSTICK HP</div>
 </div>
-<div id="rotateTip" class="glass">Geser layar untuk memutar kamera</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-const C={lat:-1.91492,lon:116.19507},B={s:-1.932,w:116.178,n:-1.897,e:116.213};
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc9df);scene.fog=new THREE.Fog(0x9bc9df,260,900);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,2200);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd8edff,0x4a5735,2.1));const sun=new THREE.DirectionalLight(0xffe0b0,2.4);sun.position.set(-180,230,150);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-250;sun.shadow.camera.right=250;sun.shadow.camera.top=250;sun.shadow.camera.bottom=-250;scene.add(sun);
-const mats={};function M(c,r=.9){let k=c+'_'+r;if(!mats[k])mats[k]=new THREE.MeshStandardMaterial({color:c,roughness:r});return mats[k]}
-function mesh(g,m,x,y,z,par=scene){let o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;par.add(o);return o}
-function box(x,y,z,w,h,d,c,par=scene){return mesh(new THREE.BoxGeometry(w,h,d),M(c),x,y,z,par)}
-const ground=mesh(new THREE.PlaneGeometry(1600,1600),M(0x718a58),0,0,0);ground.rotation.x=-Math.PI/2;
-const sx=111320*Math.cos(C.lat*Math.PI/180),sz=111320;function xy(lat,lon){return [(lon-C.lon)*sx,(C.lat-lat)*sz]}
-function strip(points,width,color,y=.055){if(points.length<2)return;let v=[],idx=[];for(let i=0;i<points.length;i++){let p=points[i],a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l;v.push(p[0]+nx*width/2,y,p[1]+nz*width/2,p[0]-nx*width/2,y,p[1]-nz*width/2);if(i<points.length-1){let q=i*2;idx.push(q,q+1,q+2,q+1,q+3,q+2)}}let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();scene.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,side:THREE.DoubleSide,roughness:.96})))}
-function roof(x,z,w,d,h,type=0){if(type===0){let r=mesh(new THREE.ConeGeometry(Math.max(w,d)*.72,h,4),M(0x7d432a),x,h,z);r.rotation.y=Math.PI/4;r.scale.set(w/Math.max(w,d),1,d/Math.max(w,d));}else box(x,h/2,z,w,h,d,0x6c6c62)}
-function house(x,z,scale=1,kind=0){let w=(kind===1?11:7+Math.random()*5)*scale,d=(kind===1?9:7+Math.random()*5)*scale,h=(kind===1?5:3.1+Math.random()*1.4)*scale;
-let wall=[0xd1bd98,0xc4b59b,0xe0d2b8,0xbab9a6,0xdbc8a2][Math.floor(Math.random()*5)];box(x,h/2,z,w,h,d,wall);
-if(kind===1){box(x,h+.22,z,w+.35,.35,d+.35,0x6e706c);for(let i=-1;i<=1;i++)box(x+i*w*.28,h*.55,z+d/2+.03,w*.18,h*.32,.08,0x5b9bb0);box(x,h*.5,z+d/2+.06,w*.16,h*.48,.1,0x4b3528)}
-else {let r=mesh(new THREE.ConeGeometry(w*.78,h*.6,4),M(Math.random()<.65?0x80452b:0x5b4c3b),x,h+.15,z);r.rotation.y=Math.PI/4;
-box(x-w*.25,h*.45,z+d/2+.04,w*.18,h*.35,.08,0x5b9bb0);box(x+w*.22,h*.45,z+d/2+.04,w*.18,h*.35,.08,0x5b9bb0);box(x,h*.35,z+d/2+.05,w*.15,h*.7,.1,0x4a3024)}
-// small front porch / foundation
-box(x,h*.03,z+d*.52,w*.58,.12,d*.12,0x9b927f);
-}
-function tree(x,z,s=1){let trunk=mesh(new THREE.CylinderGeometry(.2*s,.34*s,4*s,8),M(0x60442c),x,2*s,z);trunk.rotation.z=(Math.random()-.5)*.12;
-for(let i=0;i<5;i++){let l=mesh(new THREE.SphereGeometry(1.5*s,10,8),M(i%2?0x28643a:0x3a8245),x+(Math.random()-.5)*1.4*s,3.9*s+Math.random()*1.6*s,z+(Math.random()-.5)*1.4*s);l.scale.set(1,.7,1)}
-}
-function shop(x,z){house(x,z,1.15,1);box(x,1.7,z+5.3,8,.35,.25,0x2f493c);}
-// player with visible limbs and simple walk animation
-const player=new THREE.Group();scene.add(player);const torso=mesh(new THREE.CapsuleGeometry(.36,.75,5,10),M(0x2364ad),0,1.22,0,player);const head=mesh(new THREE.SphereGeometry(.29,18,14),M(0xb98058),0,2.02,0,player);let hair=mesh(new THREE.SphereGeometry(.3,14,10),M(0x211b17),0,2.2,0,player);hair.scale.y=.55;
-let arms=[],legs=[];for(let s of [-1,1]){let a=mesh(new THREE.CapsuleGeometry(.12,.55,4,8),M(0xb98058),s*.48,1.25,0,player);arms.push(a);let l=mesh(new THREE.CapsuleGeometry(.14,.55,4,8),M(0x202b35),s*.2,.42,0,player);legs.push(l)}
-// stylized detailed motor, available on interaction
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fc4e0);scene.fog=new THREE.Fog(0x8fc4e0,280,1000);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,2500);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9efff,0x4c5834,2.0));
+const sun=new THREE.DirectionalLight(0xffe2b6,3.1);sun.position.set(-150,250,130);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-240;sun.shadow.camera.right=240;sun.shadow.camera.top=240;sun.shadow.camera.bottom=-240;scene.add(sun);
+const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+function add(g,m,x,y,z,p=scene){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+function box(x,y,z,w,h,d,c,p=scene){return add(new THREE.BoxGeometry(w,h,d),mat(c),x,y,z,p)}
+const grass=mat(0x688a50),asphalt=mat(0x303638),sidewalk=mat(0xb9b29c),line=mat(0xe9e4c7),wallColors=[0xd9c6a0,0xc8b99d,0xe0d4b8,0xbab9a5,0xd4c1a3],roofColors=[0x85452b,0x6d3929,0x9a5635,0x625447];
+add(new THREE.PlaneGeometry(1800,1800),grass,0,0,0).rotation.x=-Math.PI/2;
+// Broad town streets and dashed markings: procedural local town layout, no remote map fetch
+function road(x,z,w,d){box(x,.035,z,w,.07,d,0xb4ad98);box(x,.07,z,w-1.4,.08,d-1.4,0x34383a);
+if(d>w){for(let zz=z-d/2+9;zz<z+d/2-5;zz+=18)box(x,.125,zz,.18,.025,5,line)}
+else{for(let xx=x-w/2+9;xx<x+w/2-5;xx+=18)box(xx,.125,z,5,.025,.18,line)}}
+for(let i=-4;i<=4;i++){road(i*64,0,10,1050);road(0,i*64,1050,10)}
+// minor connecting lanes and corner sidewalks
+for(let i=-3;i<=3;i++){road(i*128+32,32,5,58);road(32,i*128+32,58,5)}
+// buildings arranged along street blocks with yards, roofs, windows, doors
+function building(x,z,shop=false){let w=shop?17:9+Math.random()*7,d=shop?12:8+Math.random()*6,h=shop?6:3.6+Math.random()*2.2;
+box(x,h/2,z,w,h,d,wallColors[Math.floor(Math.random()*wallColors.length)]);
+if(shop){box(x,h+.15,z,w+.6,.3,d+.6,0x646965);box(x,h*.58,z+d/2+.06,w*.18,h*.36,.12,0x5591a5);box(x-w*.25,h*.58,z+d/2+.06,w*.18,h*.36,.12,0x5591a5);box(x,h*.45,z+d/2+.08,w*.14,h*.65,.13,0x493426);box(x,h+1,z+d/2+1.2,w*.78,.55,.2,0x315343)}
+else{let roof=add(new THREE.ConeGeometry(w*.76,h*.58,4),mat(roofColors[Math.floor(Math.random()*roofColors.length)]),x,h+.12,z);roof.rotation.y=Math.PI/4;box(x-w*.24,h*.46,z+d/2+.04,w*.18,h*.32,.09,0x6ba3b4);box(x+w*.24,h*.46,z+d/2+.04,w*.18,h*.32,.09,0x6ba3b4);box(x,h*.38,z+d/2+.05,w*.14,h*.72,.1,0x493426)}
+box(x,h*.03,z+d*.52,w*.55,.13,d*.12,0x9b927f)}
+for(let bx=-4;bx<4;bx++)for(let bz=-4;bz<4;bz++){let cx=bx*64,cz=bz*64;for(let j=0;j<5;j++){let x=cx+(Math.random()-.5)*40,z=cz+(Math.random()-.5)*40;if(Math.abs(x%64)>24&&Math.abs(z%64)>24)building(x,z,Math.random()<.22)}}
+// Tropical trees, roadside greenery and palms
+function tree(x,z,s=1,palm=false){add(new THREE.CylinderGeometry(.18*s,.32*s,4*s,8),mat(0x59402b),x,2*s,z);
+if(palm){let crown=add(new THREE.SphereGeometry(1.2*s,10,8),mat(0x347747),x,4*s,z);crown.scale.set(1.2,.5,1.2);for(let i=0;i<7;i++){let leaf=add(new THREE.ConeGeometry(.22*s,2.5*s,5),mat(0x28643a),x+Math.cos(i*Math.PI/3.5)*1.1*s,4*s,z+Math.sin(i*Math.PI/3.5)*1.1*s);leaf.rotation.z=Math.cos(i*Math.PI/3.5)*.8;leaf.rotation.x=Math.sin(i*Math.PI/3.5)*.8}}
+else for(let i=0;i<5;i++){let crown=add(new THREE.SphereGeometry(1.35*s,12,9),mat(i%2?0x2c6b3b:0x3c8246),x+(Math.random()-.5)*1.2*s,4*s+Math.random()*1.2*s,z+(Math.random()-.5)*1.2*s);crown.scale.set(1,.78,1)}}
+for(let i=0;i<430;i++){let x=(Math.random()-.5)*1000,z=(Math.random()-.5)*1000;if(Math.abs(x%64)>8&&Math.abs(z%64)>8)tree(x,z,.65+Math.random()*1.25,Math.random()<.18)}
+// character group, smooth walk cycle
+const player=new THREE.Group();scene.add(player);
+const body=add(new THREE.CapsuleGeometry(.36,.78,5,12),mat(0x1764b1),0,1.25,0,player),head=add(new THREE.SphereGeometry(.29,20,16),mat(0xb98058),0,2.08,0,player),hair=add(new THREE.SphereGeometry(.3,16,12),mat(0x211b17),0,2.25,0,player);hair.scale.y=.55;
+let arms=[],legs=[];for(let s of [-1,1]){arms.push(add(new THREE.CapsuleGeometry(.12,.55,5,9),mat(0xb98058),s*.48,1.25,0,player));legs.push(add(new THREE.CapsuleGeometry(.14,.58,5,9),mat(0x202b35),s*.2,.43,0,player))}
 const bike=new THREE.Group();player.add(bike);bike.position.set(0,0,1.35);bike.visible=false;
-let wheelmat=M(0x181a1a),rim=M(0x9da6a5),frame=M(0xd52c24),seatmat=M(0x292323);
-for(let z of [-.75,.75]){let w=mesh(new THREE.TorusGeometry(.38,.12,10,20),wheelmat,0,.42,z,bike);w.rotation.y=Math.PI/2;mesh(new THREE.CylinderGeometry(.055,.055,.16,12),rim,0,.42,z,bike).rotation.z=Math.PI/2}
-box(0,.85,0,.22,.22,1.15,0xd52c24,bike);let tank=mesh(new THREE.SphereGeometry(.3,14,10),frame,0,1.1,-.12,bike);tank.scale.set(.85,.6,1.1);box(0,1.18,.38,.48,.12,.5,0x252323,bike);box(0,1.38,-.7,.08,.4,.08,0x777777,bike);box(0,1.58,-.7,.65,.08,.08,0x777777,bike);
-let riding=false;
+for(let z of [-.78,.78]){let wh=add(new THREE.TorusGeometry(.38,.12,12,24),mat(0x171919),0,.42,z,bike);wh.rotation.y=Math.PI/2;add(new THREE.CylinderGeometry(.055,.055,.17,14),mat(0xa6adad),0,.42,z,bike).rotation.z=Math.PI/2}
+box(0,.85,0,.22,.22,1.15,0xd42d25,bike);let tank=add(new THREE.SphereGeometry(.3,18,14),mat(0xd42d25),0,1.1,-.12,bike);tank.scale.set(.85,.6,1.1);box(0,1.18,.38,.48,.12,.5,0x252323,bike);box(0,1.38,-.7,.08,.4,.08,0x777777,bike);box(0,1.58,-.7,.65,.08,.08,0x777777,bike);
+let riding=false;document.getElementById('act').onclick=()=>{riding=!riding;bike.visible=riding;[body,head,hair,...arms,...legs].forEach(o=>o.visible=!riding);document.getElementById('act').textContent=riding?'TURUN MOTOR':'NAIK MOTOR';document.getElementById('status').innerHTML='MAP: TANAH GROGOT<br>MODE: '+(riding?'BERKENDARA':'EXPLORATION')+'<br>QUALITY: ULTRA'};
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-const joy=document.getElementById('joy'),knob=document.getElementById('knob');let jx=0,jy=0,active=false;
-joy.addEventListener('pointerdown',e=>{active=true;joy.setPointerCapture(e.pointerId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(active)joyMove(e)});function joyMove(e){let r=joy.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y),m=38;if(d>m){x=x/d*m;y=y/d*m}jx=x/m;jy=y/m;knob.style.left=38+x+'px';knob.style.top=38+y+'px'}function joyReset(){active=false;jx=jy=0;knob.style.left='38px';knob.style.top='38px'}joy.addEventListener('pointerup',joyReset);joy.addEventListener('pointercancel',joyReset);
-document.getElementById('action').onclick=()=>{riding=!riding;bike.visible=riding;torso.visible=head.visible=hair.visible=!riding;arms.forEach(a=>a.visible=!riding);legs.forEach(a=>a.visible=!riding);document.getElementById('action').textContent=riding?'TURUN MOTOR':'NAIK MOTOR';document.getElementById('stats').innerHTML='MAP: TANAH GROGOT<br>DATA JALAN: OSM<br>MODE: '+(riding?'BERKENDARA':'BERJALAN')};
-let mapCounts={roads:0,buildings:0};
-async function getMap(){let q=`[out:json][timeout:25];(way["highway"](${B.s},${B.w},${B.n},${B.e});way["building"](${B.s},${B.w},${B.n},${B.e}););out body;>;out skel qt;`;let data;
-for(let u of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){try{let r=await fetch(u,{method:'POST',body:q});if(r.ok){data=await r.json();break}}catch(e){}}
-if(!data)throw Error('Server data peta sedang tidak merespons. Coba refresh.');
-let nodes=new Map();data.elements.forEach(e=>{if(e.type==='node')nodes.set(e.id,e)});
-for(let e of data.elements){if(e.type!=='way'||!e.nodes)continue;let pts=e.nodes.map(id=>nodes.get(id)).filter(Boolean).map(n=>xy(n.lat,n.lon));if(pts.length<2)continue;
-if(e.tags?.highway){let road=e.tags.highway,wd=road==='primary'||road==='trunk'?10:road==='secondary'?8:road==='tertiary'?6:road==='residential'?5:road==='service'?3.5:3.2;
-// shoulder / pavement strip then asphalt; wider streets include simple sidewalk
-if(wd>=6)strip(pts,wd+2,0xaaa38c,.045);strip(pts,wd,road==='footway'?0x9b9a89:0x444746,.07);
-mapCounts.roads++}
-else if(e.tags?.building&&pts.length>3){let cx=pts.reduce((a,p)=>a+p[0],0)/pts.length,cz=pts.reduce((a,p)=>a+p[1],0)/pts.length;let kind=e.tags.building==='commercial'||e.tags.building==='retail'?1:0;house(cx,cz,.85+Math.random()*.45,kind);mapCounts.buildings++}}
-document.getElementById('stats').innerHTML=`MAP: TANAH GROGOT<br>JALAN OSM: ${mapCounts.roads}<br>BANGUNAN: ${mapCounts.buildings}<br>MODE: BERJALAN`;
-document.getElementById('mission').innerHTML='MISI PERTAMA<br><b>Jelajahi Tanah Grogot!</b><br>Jaringan jalan dari OpenStreetMap. Bangunan dan detail lingkungan adalah rekonstruksi game.';
-}
-getMap().catch(e=>{document.getElementById('mission').innerHTML='PETA ONLINE TIDAK TERSEDIA<br><b>'+e.message+'</b>';document.getElementById('stats').innerHTML='MODE OFFLINE: LINGKUNGAN DASAR';for(let i=0;i<35;i++)house((Math.random()-.5)*220,(Math.random()-.5)*220,.9,Math.random()<.2?1:0)}).finally(()=>document.getElementById('loading').style.display='none');
-// procedural peripheral greenery and roadside props
-for(let i=0;i<260;i++){let x=(Math.random()-.5)*1050,z=(Math.random()-.5)*1050;if(Math.abs(x)>100||Math.abs(z)>100)tree(x,z,.55+Math.random()*1.2)}
-// camera orbit: mouse/touch drag, follow player
-let yaw=0.15,pitch=.28,dist=10,drag=false,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lastX)*.005;pitch=Math.max(-.05,Math.min(.8,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY}});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointercancel',()=>drag=false);
-const clock=new THREE.Clock(),target=new THREE.Vector3();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05),x=jx,z=jy;if(keys.w||keys.arrowup)z=-1;if(keys.s||keys.arrowdown)z=1;if(keys.a||keys.arrowleft)x=-1;if(keys.d||keys.arrowright)x=1;let len=Math.hypot(x,z),moving=len>.05;if(moving){x/=len;z/=len;let speed=riding?17:keys.shift?10:5.5;let wx=x*Math.cos(yaw)+z*Math.sin(yaw),wz=-x*Math.sin(yaw)+z*Math.cos(yaw);player.position.x+=wx*speed*dt;player.position.z+=wz*speed*dt;player.rotation.y=Math.atan2(wx,wz);if(!riding){let t=clock.elapsedTime*9;arms[0].rotation.x=Math.sin(t)*.45;arms[1].rotation.x=-Math.sin(t)*.45;legs[0].rotation.x=-Math.sin(t)*.55;legs[1].rotation.x=Math.sin(t)*.55;player.position.y=Math.abs(Math.sin(t))*0.035}}
-target.set(player.position.x,1.25,player.position.z);let cx=player.position.x+Math.sin(yaw)*dist*Math.cos(pitch),cz=player.position.z+Math.cos(yaw)*dist*Math.cos(pitch),cy=player.position.y+4+dist*Math.sin(pitch);camera.position.lerp(new THREE.Vector3(cx,cy,cz),dt*4);camera.lookAt(target);renderer.render(scene,camera)}
-animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script><div style="position:fixed;bottom:3px;left:8px;font:10px Arial;color:#ffffff99;pointer-events:none">Map road data © OpenStreetMap contributors • Procedural 3D reconstruction</div></body></html>
+let jx=0,jy=0,active=false;const joy=document.getElementById('joy'),knob=document.getElementById('knob');joy.addEventListener('pointerdown',e=>{active=true;joy.setPointerCapture(e.pointerId);moveJoy(e)});joy.addEventListener('pointermove',e=>{if(active)moveJoy(e)});function moveJoy(e){let r=joy.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y),m=38;if(d>m){x=x/d*m;y=y/d*m}jx=x/m;jy=y/m;knob.style.left=38+x+'px';knob.style.top=38+y+'px'}function resetJoy(){active=false;jx=jy=0;knob.style.left='39px';knob.style.top='39px'}joy.addEventListener('pointerup',resetJoy);joy.addEventListener('pointercancel',resetJoy);
+let yaw=.15,pitch=.22,dist=10,drag=false,lx=0,ly=0;renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lx)*.005;pitch=Math.max(-.08,Math.min(.75,pitch+(e.clientY-ly)*.003));lx=e.clientX;ly=e.clientY}});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointercancel',()=>drag=false);
+const clock=new THREE.Clock(),look=new THREE.Vector3();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04),x=jx,z=jy;if(keys.w||keys.arrowup)z=-1;if(keys.s||keys.arrowdown)z=1;if(keys.a||keys.arrowleft)x=-1;if(keys.d||keys.arrowright)x=1;let moving=Math.hypot(x,z)>.08;if(moving){let l=Math.hypot(x,z);x/=l;z/=l;let speed=riding?16:keys.shift?9:5;let wx=x*Math.cos(yaw)+z*Math.sin(yaw),wz=-x*Math.sin(yaw)+z*Math.cos(yaw);player.position.x+=wx*speed*dt;player.position.z+=wz*speed*dt;player.rotation.y=Math.atan2(wx,wz);if(!riding){let t=clock.elapsedTime*9;arms[0].rotation.x=Math.sin(t)*.45;arms[1].rotation.x=-Math.sin(t)*.45;legs[0].rotation.x=-Math.sin(t)*.6;legs[1].rotation.x=Math.sin(t)*.6;player.position.y=Math.abs(Math.sin(t))*.035}}
+look.set(player.position.x,1.3,player.position.z);let cp=new THREE.Vector3(player.position.x+Math.sin(yaw)*dist*Math.cos(pitch),player.position.y+4+dist*Math.sin(pitch),player.position.z+Math.cos(yaw)*dist*Math.cos(pitch));camera.position.lerp(cp,dt*4);camera.lookAt(look);renderer.render(scene,camera)}
+animate();document.getElementById('load').style.display='none';
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+document.getElementById('quality').onclick=()=>{let p=renderer.getPixelRatio();renderer.setPixelRatio(p>1.5?1.25:Math.min(devicePixelRatio*2,3));renderer.setSize(innerWidth,innerHeight);document.getElementById('quality').textContent='GRAFIS: '+(renderer.getPixelRatio()>1.5?'4K / ULTRA':'PERFORMA HP')};
+</script>
+<div style="position:fixed;bottom:3px;left:8px;font:10px Arial;color:#ffffff99;pointer-events:none">LIFE OF BORNEO • Procedural 3D environment • Three.js</div>
+</body></html>

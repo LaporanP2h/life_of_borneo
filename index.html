@@ -30,24 +30,31 @@
 <div id="status" class="panel">MAP: TANAH GROGOT<br>MODE: EXPLORATION<br>QUALITY: ULTRA</div>
 <div id="joy"><div id="knob"></div></div>
 <button id="act">NAIK MOTOR</button>
-<button id="quality">GRAFIS: 4K / ULTRA</button>
+<button id="quality">GRAFIS: ULTRA • ADAPTIF</button>
 <div id="hint">WASD / ARROW • SHIFT LARI • SAAT MOTOR: ARAHKAN JOYSTICK / WASD • DRAG LAYAR PUTAR KAMERA</div>
 </div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fc4e0);scene.fog=new THREE.Fog(0x8fc4e0,280,1000);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ccfe8);scene.fog=new THREE.FogExp2(0x9ccfe8,.00085);
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,2500);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd9efff,0x4c5834,2.0));
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer physicallyCorrectLights=true;renderer.setClearColor(0x9ccfe8);document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9efff,0x4c5834,1.75));\nconst fillLight=new THREE.DirectionalLight(0xfff4df,.65);fillLight.position.set(100,70,-120);scene.add(fillLight);
 const sun=new THREE.DirectionalLight(0xffe2b6,3.1);sun.position.set(-150,250,130);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-240;sun.shadow.camera.right=240;sun.shadow.camera.top=240;sun.shadow.camera.bottom=-240;scene.add(sun);
 const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function add(g,m,x,y,z,p=scene){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
 function box(x,y,z,w,h,d,c,p=scene){return add(new THREE.BoxGeometry(w,h,d),mat(c),x,y,z,p)}
-const grass=mat(0x688a50),asphalt=mat(0x303638),sidewalk=mat(0xb9b29c),line=mat(0xe9e4c7),wallColors=[0xd9c6a0,0xc8b99d,0xe0d4b8,0xbab9a5,0xd4c1a3],roofColors=[0x85452b,0x6d3929,0x9a5635,0x625447];
+function proceduralTexture(base, fleck, count=18000){
+ const c=document.createElement('canvas');c.width=512;c.height=512;const ctx=c.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);
+ for(let i=0;i<count;i++){ctx.globalAlpha=Math.random()*.22;ctx.fillStyle=fleck;let s=Math.random()*2.2+.3;ctx.fillRect(Math.random()*512,Math.random()*512,s,s)}
+ ctx.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;
+}
+const asphaltTex=proceduralTexture('#343638','#a4a7a4',22000);asphaltTex.repeat.set(8,18);
+const grassTex=proceduralTexture('#718b56','#c0c99a',10000);grassTex.repeat.set(40,40);
+const grass=new THREE.MeshStandardMaterial({map:grassTex,roughness:1}),asphalt=new THREE.MeshStandardMaterial({map:asphaltTex,roughness:.94}),sidewalk=mat(0xb9b29c),line=mat(0xe9e4c7),wallColors=[0xd9c6a0,0xc8b99d,0xe0d4b8,0xbab9a5,0xd4c1a3],roofColors=[0x85452b,0x6d3929,0x9a5635,0x625447];
 add(new THREE.PlaneGeometry(1800,1800),grass,0,0,0).rotation.x=-Math.PI/2;
 // Broad town streets and dashed markings: procedural local town layout, no remote map fetch
-function road(x,z,w,d){box(x,.035,z,w,.07,d,0xb4ad98);box(x,.07,z,w-1.4,.08,d-1.4,0x34383a);
+function road(x,z,w,d){box(x,.035,z,w,.07,d,0xb4ad98);add(new THREE.PlaneGeometry(w-1.4,d-1.4),asphalt,x,.112,z).rotation.x=-Math.PI/2;
 if(d>w){for(let zz=z-d/2+9;zz<z+d/2-5;zz+=18)box(x,.125,zz,.18,.025,5,line)}
 else{for(let xx=x-w/2+9;xx<x+w/2-5;xx+=18)box(xx,.125,z,5,.025,.18,line)}}
 for(let i=-4;i<=4;i++){road(i*64,0,10,1050);road(0,i*64,1050,10)}
@@ -108,7 +115,7 @@ if(riding){
 look.set(player.position.x,riding?1.55:1.3,player.position.z);let camDist=riding?12:dist;let cp=new THREE.Vector3(player.position.x+Math.sin(yaw)*camDist*Math.cos(pitch),player.position.y+(riding?5:4)+camDist*Math.sin(pitch),player.position.z+Math.cos(yaw)*camDist*Math.cos(pitch));camera.position.lerp(cp,dt*4);camera.lookAt(look);renderer.render(scene,camera)}
 animate();document.getElementById('load').style.display='none';
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-document.getElementById('quality').onclick=()=>{let p=renderer.getPixelRatio();renderer.setPixelRatio(p>1.5?1.25:Math.min(devicePixelRatio*2,3));renderer.setSize(innerWidth,innerHeight);document.getElementById('quality').textContent='GRAFIS: '+(renderer.getPixelRatio()>1.5?'4K / ULTRA':'PERFORMA HP')};
+document.getElementById('quality').onclick=()=>{let p=renderer.getPixelRatio();renderer.setPixelRatio(p>1.5?1.25:Math.min(devicePixelRatio*2,3));renderer.setSize(innerWidth,innerHeight);document.getElementById('quality').textContent='GRAFIS: '+(renderer.getPixelRatio()>1.5?'ULTRA':'PERFORMA HP')};
 </script>
 <div style="position:fixed;bottom:3px;left:8px;font:10px Arial;color:#ffffff99;pointer-events:none">LIFE OF BORNEO • Procedural 3D environment • Three.js</div>
 </body></html>

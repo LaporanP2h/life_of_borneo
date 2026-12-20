@@ -62,16 +62,47 @@ for(let i=-4;i<=4;i++){road(i*64,0,10,1050);road(0,i*64,1050,10)}
 // minor connecting lanes and corner sidewalks
 for(let i=-3;i<=3;i++){road(i*128+32,32,5,58);road(32,i*128+32,58,5)}
 // buildings arranged along street blocks with yards, roofs, windows, doors
-function building(x,z,shop=false){let w=shop?17:9+Math.random()*7,d=shop?12:8+Math.random()*6,h=shop?6:3.6+Math.random()*2.2;
-box(x,h/2,z,w,h,d,wallColors[Math.floor(Math.random()*wallColors.length)]);
-if(shop){box(x,h+.15,z,w+.6,.3,d+.6,0x646965);box(x,h*.58,z+d/2+.06,w*.18,h*.36,.12,0x5591a5);box(x-w*.25,h*.58,z+d/2+.06,w*.18,h*.36,.12,0x5591a5);box(x,h*.45,z+d/2+.08,w*.14,h*.65,.13,0x493426);box(x,h+1,z+d/2+1.2,w*.78,.55,.2,0x315343)}
-else{let roof=add(new THREE.ConeGeometry(w*.76,h*.58,4),mat(roofColors[Math.floor(Math.random()*roofColors.length)]),x,h+.12,z);roof.rotation.y=Math.PI/4;box(x-w*.24,h*.46,z+d/2+.04,w*.18,h*.32,.09,0x6ba3b4);box(x+w*.24,h*.46,z+d/2+.04,w*.18,h*.32,.09,0x6ba3b4);box(x,h*.38,z+d/2+.05,w*.14,h*.72,.1,0x493426)}
-box(x,h*.03,z+d*.52,w*.55,.13,d*.12,0x9b927f)}
+function building(x,z,shop=false){
+ let w=shop?17:9+Math.random()*7,d=shop?12:8+Math.random()*6,h=shop?6:3.6+Math.random()*2.2;
+ const wall=mat(wallColors[Math.floor(Math.random()*wallColors.length)],.92),roofMat=mat(roofColors[Math.floor(Math.random()*roofColors.length)],.78);
+ box(x,h/2,z,w,h,d,wallColors[Math.floor(Math.random()*wallColors.length)]);
+ // roof fascia, eaves and roof planes give buildings a more recognizable Indonesian-town silhouette
+ if(shop){box(x,h+.18,z,w+.8,.28,d+.8,0x5b625e);box(x,h+.38,z,w*.9,.12,d*.82,roofColors[0]);}
+ else{
+   box(x,h+.12,z,w+1,.18,d+1,0x76503a);
+   const roof=add(new THREE.ConeGeometry(w*.78,h*.62,4),roofMat,x,h+.24,z);roof.rotation.y=Math.PI/4;
+   // visible front gable triangle and roof edge detail
+   box(x,h+.42,z+d*.34,w*.72,.12,.12,roofColors[0]);
+ }
+ const front=z+d/2+.09,winY=h*.52,winW=shop?w*.2:w*.19,winH=shop?h*.28:h*.32;
+ for(const wx of (shop?[-w*.3,w*.3]:[-w*.25,w*.25])){
+   box(x+wx,winY,front,winW+.18,winH+.18,.13,0x6d5946);
+   box(x+wx,winY,front+.08,winW,winH,.08,0x7eb5c5);
+   box(x+wx,winY,front+.13,.07,winH,.04,0xd9d1bd);
+   box(x+wx,winY,front+.13,winW,.06,.04,0xd9d1bd);
+ }
+ const doorX=shop?x:x,doorW=shop?w*.13:w*.14;
+ box(doorX,h*.39,front,doorW,h*.72,.16,0x493426);
+ box(doorX+doorW*.32,h*.39,front+.1,.045,.045,.04,0xd2b56c);
+ box(x,h*.04,z+d*.54,w*.58,.14,d*.14,0x9b927f);
+ if(shop){box(x,h+1.15,z+d/2+1.2,w*.78,.5,.2,0x315343);box(x,h+1.15,z+d/2+1.32,w*.62,.07,.04,0xc9d5bc)}
+}
 for(let bx=-4;bx<4;bx++)for(let bz=-4;bz<4;bz++){let cx=bx*64,cz=bz*64;for(let j=0;j<5;j++){let x=cx+(Math.random()-.5)*40,z=cz+(Math.random()-.5)*40;if(Math.abs(x%64)>24&&Math.abs(z%64)>24)building(x,z,Math.random()<.22)}}
 // Tropical trees, roadside greenery and palms
-function tree(x,z,s=1,palm=false){add(new THREE.CylinderGeometry(.18*s,.32*s,4*s,8),mat(0x59402b),x,2*s,z);
-if(palm){let crown=add(new THREE.SphereGeometry(1.2*s,10,8),mat(0x347747),x,4*s,z);crown.scale.set(1.2,.5,1.2);for(let i=0;i<7;i++){let leaf=add(new THREE.ConeGeometry(.22*s,2.5*s,5),mat(0x28643a),x+Math.cos(i*Math.PI/3.5)*1.1*s,4*s,z+Math.sin(i*Math.PI/3.5)*1.1*s);leaf.rotation.z=Math.cos(i*Math.PI/3.5)*.8;leaf.rotation.x=Math.sin(i*Math.PI/3.5)*.8}}
-else for(let i=0;i<5;i++){let crown=add(new THREE.SphereGeometry(1.35*s,12,9),mat(i%2?0x2c6b3b:0x3c8246),x+(Math.random()-.5)*1.2*s,4*s+Math.random()*1.2*s,z+(Math.random()-.5)*1.2*s);crown.scale.set(1,.78,1)}}
+function tree(x,z,s=1,palm=false){
+ const bark=mat(palm?0x6b5136:0x59402b,1),leafA=mat(0x245b35,.88),leafB=mat(0x367b43,.82),leafC=mat(0x4b8a4c,.85);
+ add(new THREE.CylinderGeometry(.18*s,.34*s,4.5*s,10),bark,x,2.25*s,z);
+ if(palm){
+   add(new THREE.SphereGeometry(.34*s,10,8),leafA,x,4.55*s,z);
+   for(let i=0;i<9;i++){let ang=i*Math.PI*2/9;let leaf=add(new THREE.CylinderGeometry(.025*s,.12*s,2.8*s,7),leafB,x+Math.cos(ang)*1.1*s,4.25*s,z+Math.sin(ang)*1.1*s);leaf.rotation.z=-Math.cos(ang)*.72;leaf.rotation.x=Math.sin(ang)*.72;leaf.rotation.y=ang;}
+ }else{
+   // broad layered tropical canopy with uneven clusters and visible foliage depth
+   for(let i=0;i<7;i++){let ang=i*Math.PI*2/7,rr=(.45+Math.random()*.5)*s;
+    let crown=add(new THREE.IcosahedronGeometry((1.05+Math.random()*.35)*s,1),i%3===0?leafC:i%2?leafA:leafB,x+Math.cos(ang)*rr,4.3*s+Math.random()*.85*s,z+Math.sin(ang)*rr);
+    crown.scale.set(1.1,.78,1.05);
+   }
+ }
+}
 for(let i=0;i<430;i++){let x=(Math.random()-.5)*1000,z=(Math.random()-.5)*1000;if(Math.abs(x%64)>8&&Math.abs(z%64)>8)tree(x,z,.65+Math.random()*1.25,Math.random()<.18)}
 // character group, smooth walk cycle
 const player=new THREE.Group();scene.add(player);
@@ -94,6 +125,15 @@ let leg=add(new THREE.CapsuleGeometry(.13,.5,5,9),mat(0x202b35),s*.2,1.05,.53,ri
 let lower=add(new THREE.CapsuleGeometry(.12,.38,5,9),mat(0x202b35),s*.22,.72,.82,rider);lower.rotation.x=.35;
 }
 let riding=false;document.getElementById('act').onclick=()=>{riding=!riding;bike.visible=riding;[body,head,hair,...arms,...legs].forEach(o=>o.visible=!riding);document.getElementById('act').textContent=riding?'TURUN MOTOR':'NAIK MOTOR';document.getElementById('status').innerHTML='MAP: TANAH GROGOT<br>MODE: '+(riding?'BERKENDARA':'EXPLORATION')+'<br>QUALITY: ULTRA'};
+// Motorcycle detail pass: fuel tank, frame, seat, exhaust, headlamp and handlebar
+const bikeMetal=mat(0x252a2c,.48),bikeRed=mat(0xb91f27,.36),rubber=mat(0x17191a,1),chrome=mat(0x9ca6aa,.28);
+add(new THREE.BoxGeometry(.38,.26,.62),bikeRed,0,.82,-.05,bike);
+add(new THREE.CapsuleGeometry(.22,.38,4,10),mat(0x17191a),0,1.02,.38,bike).rotation.x=Math.PI/2;
+add(new THREE.CylinderGeometry(.045,.045,.68,10),bikeMetal,0,.62,0,bike).rotation.z=Math.PI/2;
+add(new THREE.CylinderGeometry(.035,.035,.58,10),chrome,0,1.12,-.65,bike).rotation.x=Math.PI/2;
+add(new THREE.SphereGeometry(.13,12,8),mat(0xffe8a3,.3),0,1.02,-.92,bike);
+add(new THREE.BoxGeometry(.22,.09,.12),mat(0x991b21,.45),0,.95,.82,bike);
+add(new THREE.CylinderGeometry(.025,.025,.55,8),bikeMetal,0,1.16,-.78,bike).rotation.z=Math.PI/2;
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let jx=0,jy=0,active=false;const joy=document.getElementById('joy'),knob=document.getElementById('knob');joy.addEventListener('pointerdown',e=>{active=true;joy.setPointerCapture(e.pointerId);moveJoy(e)});joy.addEventListener('pointermove',e=>{if(active)moveJoy(e)});function moveJoy(e){let r=joy.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y),m=38;if(d>m){x=x/d*m;y=y/d*m}jx=x/m;jy=y/m;knob.style.left=38+x+'px';knob.style.top=38+y+'px'}function resetJoy(){active=false;jx=jy=0;knob.style.left='39px';knob.style.top='39px'}joy.addEventListener('pointerup',resetJoy);joy.addEventListener('pointercancel',resetJoy);
 let yaw=.15,pitch=.22,dist=10,drag=false,lx=0,ly=0;renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lx)*.005;pitch=Math.max(-.08,Math.min(.75,pitch+(e.clientY-ly)*.003));lx=e.clientX;ly=e.clientY}});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointercancel',()=>drag=false);
